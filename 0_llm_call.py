@@ -1,12 +1,30 @@
-from agno.models.openai import OpenAIModel
-from agno.modlels.message import Message
+"""Exemplo mínimo para configurar e obter um modelo OpenAI via Agno."""
 
-from dotenv import load_dotenv
+from __future__ import annotations
+
 import os
 
-load_dotenv()  # Carrega as variáveis de ambiente do arquivo .env
+from agno.models.openai import OpenAIModel
+from dotenv import load_dotenv
 
-model = OpenAIModel(
-    model_name="gpt-3.5-turbo",
-    api_key=os.getenv("OPENAI_API_KEY")  # Obtém a chave da API do OpenAI das variáveis de ambiente
-)
+DEFAULT_MODEL_NAME = "gpt-3.5-turbo"
+
+
+def build_model(model_name: str = DEFAULT_MODEL_NAME) -> OpenAIModel:
+    """Cria uma instância de modelo OpenAI usando variáveis de ambiente."""
+    load_dotenv()
+
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise ValueError("A variável de ambiente OPENAI_API_KEY não foi definida.")
+
+    return OpenAIModel(model_name=model_name, api_key=api_key)
+
+
+def main() -> None:
+    model = build_model()
+    print(f"Modelo configurado com sucesso: {model.model_name}")
+
+
+if __name__ == "__main__":
+    main()
